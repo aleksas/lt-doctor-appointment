@@ -10,7 +10,7 @@ An agent skill (Claude Code / Claude.ai / any agent that reads `SKILL.md`) for f
 - **Helps after the visit:** the agent offers to help you leave your own review on pincetas.lt, acting only as an intermediary. The text is strictly your words and the scores are your answers. It prepares them to copy and paste and opens the doctor's rating page; you submit it yourself, since the site needs your login and a captcha.
 - **Guides the agent** to ask about the problem first, to read review texts skeptically, and to check community forums (tevu-darzelis.lt, supermama.lt, Reddit) for personal experiences, read as context rather than ratings.
 
-Site structure (API paths, every search filter and its options, endpoints, clinic addresses) is read from the live sites rather than hardcoded, and cached per site release. If discovery fails, the skill tells the agent how to fetch the options itself, and then how to repair the skill and propose the fix here.
+Site structure (API paths, every search filter and its options, endpoints, clinic addresses) is read from the live sites rather than hardcoded, and cached per site release. If discovery fails, the skill tells the agent how to fetch the options itself and, in a development environment, how to repair the skill and propose the fix here.
 
 ## Install
 
@@ -56,12 +56,12 @@ Tests (offline): `python3 -m unittest discover tests`
 
 Issues and pull requests are welcome at https://github.com/aleksas/lt-doctor-appointment.
 
-The skill also asks the agent to offer this itself:
+The skill also asks the agent to offer this itself, but only in a development environment: a shell with `git` or the GitHub CLI installed, however the skill itself was installed. Anywhere else the agent doesn't bring it up.
 
-- **When a site changes** and the skill is out of date, the agent first gets your answer by hand, then offers to repair the script (with a test) on a branch.
+- **When a site changes** and the skill is out of date, the agent first gets your answer by hand, then offers to repair the script (with a test) on a branch, in the skill's checkout or in a fresh clone if the skill is an installed copy.
 - **When you comment on the skill**, or the agent had to work around something, it offers to pass that on.
 
-From a git checkout with the GitHub CLI, it then asks whether you want an issue or a pull request opened. If you agree:
+It then asks whether you want an issue or a pull request opened. If you agree:
 
 - you see the exact text before it is posted, under your GitHub account;
 - the patient's problem and details are left out.
