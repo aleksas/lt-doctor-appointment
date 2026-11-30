@@ -189,5 +189,37 @@ class ReviewAnalysis(unittest.TestCase):
         self.assertEqual(a["effective_n"], 0)
 
 
+class FreeTimes(unittest.TestCase):
+    """IPR's public times endpoints return every specialist's slots at the clinic."""
+
+    def _ipr(self, by_date):
+        ipr = ltdoc.Ipr.__new__(ltdoc.Ipr)
+        ipr.url = lambda key: key
+
+        class H:
+            def json(self, url, params=None):
+                return [{"appointmentDate": d} for d in by_date]
+
+        ipr.h = H()
+        ipr._paged = lambda key, params: by_date[params["date"]]
+        return ipr
+
+    @staticmethod
+    def slot(day_ms, minutes, specialist_id, service):
+        return {"id": f"{specialist_id}-{day_ms}-{minutes}", "date": day_ms + minutes * 60000, "type": "pirminis",
+                "fundType": {"name": "Pacientas"}, "referralNeed": {"name": "Be siuntimo"},
+                "specialist": {"id": specialist_id, "healthcareServices": [{"name": service}]}}
+
+    def test_other_specialists_slots_and_dates_are_skipped(self):
+        d1, d2 = ltdoc.day_bound_ms("2030-01-07"), ltdoc.day_bound_ms("2030-01-08")
+        ipr = self._ipr({
+            d1: [self.slot(d1, 600, 999, "Radiologija")],  # only the X-ray room works that day
+            d2: [self.slot(d2, 900, 999, "Radiologija"), self.slot(d2, 840, 42, "Dermatovenerologija (Vaikams)")],
+        })
+        out = ipr.times(42, 148, 7, days=1, date_from="2030-01-01")
+        self.assertEqual([t["time"] for t in out], ["2030-01-08 14:00"])
+        self.assertEqual(out[0]["services"], ["Dermatovenerologija (Vaikams)"])
+
+
 if __name__ == "__main__":
     unittest.main()

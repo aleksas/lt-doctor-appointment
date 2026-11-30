@@ -37,6 +37,7 @@ The result is cached per bundle hash, so a new IPR release triggers rediscovery.
 - **Funding and referral codes:** group results report them as `{type, name}`, where `type` is a letter (`N` = *ne*/no, `T` = *taip*/yes) and `name` is the label. The details call takes the letters back; the script passes them through unchanged.
 - **Paging:** `meta.totalPages` is always 0, and asking for the page after the last one can hang. The script stops at the first page shorter than the page size.
 - **What each free time includes:** visit type (*pirminis apsilankymas* = first visit), the clinic's comment, funding, referral, the green-corridor flag (*žaliasis koridorius*, the fast track for suspected cancer), visit method, room, registration desk address and phone.
+- **Public dates and times ignore `practitionerId`:** they return every specialist's slots at the clinic (e.g. X-ray or colonoscopy slots next to a dermatologist's). The script keeps only slots whose `specialist.id` is the requested doctor, and starts from that doctor's earliest slot.
 - **Times** are epoch milliseconds; the script converts them to Europe/Vilnius time.
 - **Care levels** appear in service names: `II lygis` (specialist) and `III lygis` (university hospital).
 

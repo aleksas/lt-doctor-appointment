@@ -557,21 +557,34 @@ class Ipr:
         return rows
 
     def times(self, specialist_id: int, service_id: int, organization_id: int, days: int = 1,
-              date_from: str | None = None, date_to: str | None = None) -> list[dict]:
+              date_from: str | None = None, date_to: str | None = None, max_skip: int = 14) -> list[dict]:
         """Actual free times on the first `days` dates that have any, with
-        everything IPR says about each slot."""
+        everything IPR says about each slot.
+
+        IPR's public endpoints don't narrow by `practitionerId`: they return
+        dates and slots of every specialist at the clinic (e.g. X-ray slots
+        next to a dermatologist's). Keep only this specialist's slots, and
+        skip dates where they have none (probing at most `days + max_skip`
+        dates)."""
         left = day_bound_ms(date_from) if date_from else int(time.time() * 1000)
         right = day_bound_ms(date_to, end=True) if date_to else left + 366 * 86400 * 1000
         base = {"practitionerId": specialist_id, "serviceId": service_id, "organizationId": organization_id}
         dates = self.h.json(self.url("publicDates"), params={**base, "leftBound": left, "rightBound": right})
-        out, seen = [], set()
-        for d in sorted(x["appointmentDate"] for x in dates or [])[:days]:
+        out, seen, found = [], set(), 0
+        for d in sorted(x["appointmentDate"] for x in dates or [])[:days + max_skip]:
+            if found >= days:
+                break
+            before = len(out)
             for a in self._paged("publicAppointmentsPath", {**base, "date": d}):
                 key = (a.get("id"), a.get("date"))
                 if key in seen:
                     continue
                 seen.add(key)
                 sp = a.get("specialist") or {}
+                if sp.get("id") is not None and str(sp["id"]) != str(specialist_id):
+                    continue
+                if a["date"] < left:  # already past (bounds are whole days)
+                    continue
                 inst = sp.get("institution") or {}
                 gc = (a.get("greenCorridor") or {}).get("name")
                 out.append({
@@ -588,6 +601,8 @@ class Ipr:
                     "phone": sp.get("phoneNo") or inst.get("phoneNo"),
                     "anonymous_allowed": a.get("allowedAnonymous"),
                 })
+            found += len(out) > before
+        out.sort(key=lambda t: t["time"])
         return out
 
 
@@ -1076,9 +1091,14 @@ def build_report(ipr: Ipr, reviews: Reviews | None, profession: str, municipalit
     if times_days > 0:
         for i, e in enumerate(entries, 1):
             print(f"[{i}/{len(entries)}] free times: {e['doctor']} @ {e['clinic']}", file=sys.stderr)
+            # start at this doctor's own earliest slot, so dates filled only by
+            # other specialists at the clinic aren't probed
+            start = e["earliest"][:10]
+            if start <= dt.date.today().isoformat():
+                start = date_from
             try:
                 e["times"] = ipr.times(e["specialist_id"], e["service_id"], e["clinic_id"],
-                                       times_days, date_from, date_to)
+                                       times_days, start, date_to)
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError) as ex:
                 e["times"], e["times_error"] = [], f"{type(ex).__name__}"
     for e in entries:
