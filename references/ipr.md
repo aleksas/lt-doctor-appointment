@@ -15,7 +15,7 @@ IPR (*Išankstinės pacientų registracijos sistema*) is Lithuania's national sy
   New filters IPR adds appear in `filters` automatically and can be used with `--filter key=value`.
 - **A sanity check** that the request parameter names still appear in the bundle. It prints a warning if they don't.
 
-The result is cached per bundle hash, so a new IPR release triggers rediscovery. If parsing fails, the script warns and uses the last-known values in `FALLBACK`. Those can be wrong: `SKILL.md` ("When the script can't discover something") tells the agent how to fetch the live values itself.
+The result is cached per bundle hash, so a new IPR release triggers rediscovery. If parsing fails, the script warns and uses the last-known values in `FALLBACK`. Those can be wrong: `SKILL.md` ("When the script can't discover something") tells the agent how to fetch the live values itself, and then how to repair the parser and propose the fix.
 
 **Institution list (cached 7 days):**
 - **Clinic location:** each clinic's municipality, city and street address come from its `nameExt` field (`<name>, <city>, <address>`).

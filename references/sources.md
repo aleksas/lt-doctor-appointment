@@ -22,6 +22,30 @@ Checked 2026-11. Re-check now and then; sites change.
 - There is also a per-year cumulative "% recommend" chart (`cumulative_recommend_pct_by_year`). It's cumulative, so year-on-year changes are damped.
 - Specialty labels can differ from IPR's (e.g. a cardiologist listed under "Vidaus ligos" (internal medicine)). The report flags this as `listed as: …`.
 
+### Leaving a review on pincetas.lt
+
+Checked 2026-11-30. `SKILL.md` step 7 says how the agent helps; these are the site's facts.
+
+- **Where:** the *Įvertinti gydytoją* button on a doctor's page leads to `https://www.pincetas.lt/doctor/<id>/rate`. The `<id>` is the number in the doctor's page address, `/gydytojas/<id>/<slug>`.
+- **Login:** the scores can be saved without an account. Writing a comment needs a login, by email, Google or Facebook.
+- **Captcha:** the submit button (*Išsaugoti įvertinimą*) is protected by reCAPTCHA.
+- **Nine questions**, each with fixed options that include a "can't say" answer. Read the wording and options from the live page:
+  1. Would you recommend the doctor to a family member? (yes / no / no opinion)
+  2. How long did you wait to be seen?
+  3. How accurately was the problem diagnosed?
+  4. Was the treatment effective?
+  5. Were all your questions answered?
+  6. Was enough time given?
+  7. Did the doctor follow up after the visit?
+  8. How do you rate the prices?
+  9. Did you pay the doctor personally?
+- **Rules** (pincetas.lt/kontaktai/#comments):
+  - **Whose experience:** only your own.
+  - **Not allowed:** knowingly false or ambiguous information; unethical or "too emotional" reviews; unfounded accusations; insults; obscene language; adverts, links, phone numbers or email addresses of third parties.
+  - **Shown publicly:** only the review's date, not the reviewer's contact details.
+- **Moderation:** each review is checked automatically before it appears, which can take up to two working days. The site can refuse it or publish only part.
+- **Clinics can dispute a negative review.** It can be removed, or hidden while the clinic contacts the patient. A hidden one still shows that a negative review exists.
+
 ## manodaktaras.lt
 
 - Only people who booked a visit through the platform can review ("Atsiliepimus gali palikti tik pas šį gydytoją apsilankę manodaktaras.lt vartotojai"), so the reviews are verified.
