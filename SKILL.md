@@ -56,7 +56,7 @@ python3 scripts/ltdoc.py report --profession <code> [--municipality "<name or id
   - licence, detailed scores and per-workplace ratings from pincetas.lt;
   - what the doctor treats, languages, education, prices and free times from manodaktaras.lt.
 - **Run time:** it depends on how many doctors match; expect about 3–5 s per doctor. For a quick look use `--no-reviews --times-days 0`. A whole-country search can return hundreds of rows, so narrow it first.
-- **Other commands:** `slots` (raw JSON), `times --specialist-id … --service-id … --clinic-id …` (more dates for one doctor) and `reviews --name … --clinic … --texts` (one doctor in full).
+- **Other commands:** `slots` (raw JSON), `times --specialist-id … --service-id … --clinic-id … --from <their earliest date>` (more dates for one doctor; IPR's date list is the whole clinic's, so without `--from` a doctor whose slots start later can come back empty, with a warning) and `reviews --name … --clinic … --texts` (one doctor in full).
 - **Confirm referral needs:** the referral flag is whatever each clinic configured, and a clinic can still ask for a siuntimas at a state-funded visit. Tell the user to confirm.
 
 ## 4. Read the reviews: take them with a grain of salt

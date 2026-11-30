@@ -1,5 +1,7 @@
 """Offline tests. Run: python3 -m unittest discover tests"""
+import contextlib
 import datetime as dt
+import io
 import pathlib
 import sys
 import unittest
@@ -219,6 +221,22 @@ class FreeTimes(unittest.TestCase):
         out = ipr.times(42, 311, 7, days=1, date_from="2030-01-01")
         self.assertEqual([t["time"] for t in out], ["2030-01-08 14:00"])
         self.assertEqual(out[0]["services"], ["Kardiologija (Suaugusiems)"])
+
+    def test_warns_when_own_dates_are_past_the_probe_limit(self):
+        days = [ltdoc.day_bound_ms(f"2030-01-{d:02d}") for d in range(1, 11)]
+        by_date = {d: [self.slot(d, 600, 999, "Slauga")] for d in days}
+        by_date[days[-1]].append(self.slot(days[-1], 840, 42, "Kardiologija (Suaugusiems)"))
+        ipr = self._ipr(by_date)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            out = ipr.times(42, 311, 7, days=1, date_from="2030-01-01", max_skip=3)
+        self.assertEqual(out, [])
+        self.assertIn("first 4 of 10 dates", err.getvalue())
+        quiet = io.StringIO()
+        with contextlib.redirect_stderr(quiet):
+            out = ipr.times(42, 311, 7, days=1, date_from="2030-01-01", max_skip=20)
+        self.assertEqual([t["time"] for t in out], ["2030-01-10 14:00"])
+        self.assertEqual(quiet.getvalue(), "")
 
 
 if __name__ == "__main__":

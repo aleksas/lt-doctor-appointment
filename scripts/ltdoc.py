@@ -571,7 +571,9 @@ class Ipr:
         base = {"practitionerId": specialist_id, "serviceId": service_id, "organizationId": organization_id}
         dates = self.h.json(self.url("publicDates"), params={**base, "leftBound": left, "rightBound": right})
         out, seen, found = [], set(), 0
-        for d in sorted(x["appointmentDate"] for x in dates or [])[:days + max_skip]:
+        all_dates = sorted(x["appointmentDate"] for x in dates or [])
+        probe = all_dates[:days + max_skip]
+        for d in probe:
             if found >= days:
                 break
             before = len(out)
@@ -602,6 +604,12 @@ class Ipr:
                     "anonymous_allowed": a.get("allowedAnonymous"),
                 })
             found += len(out) > before
+        if found < days and len(all_dates) > len(probe):
+            # The dates are the whole clinic's, so this specialist's may start
+            # past the probe limit. Say so rather than look like "no slots".
+            warn(f"specialist {specialist_id}: {found} of {days} dates found in the clinic's first "
+                 f"{len(probe)} of {len(all_dates)} dates (through {ms_to_local(probe[-1])[:10]}); "
+                 f"pass --from with a later date, e.g. this doctor's earliest slot from `report` or `slots`")
         out.sort(key=lambda t: t["time"])
         return out
 
